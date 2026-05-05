@@ -1,0 +1,26 @@
+{
+  "name": "hci-pbl",
+  "version": "1.0.0",
+  "description": "Interactive recycling assistant using Gemini vision",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js"
+  },
+  "keywords": [
+    "gemini",
+    "recycling",
+    "computer-vision",
+    "hci"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@langchain/core": "^0.3.75",
+    "@langchain/google-genai": "^0.2.17",
+    "express": "^5.1.0",
+    "multer": "^2.0.2",
+    "zod": "^3.24.4"
+  }
+}

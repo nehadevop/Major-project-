@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoSort AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+
+  <!-- ══ TOPBAR ══════════════════════════════════════════════════ -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="logo">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M2 17l10 5 10-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        EcoSort <em>AI</em>
+      </div>
+      <div class="topbar-divider"></div>
+      <span class="topbar-tag">Recycling Assistant</span>
+    </div>
+    <div class="topbar-right">
+      <span id="model-pill" class="t-chip">System ready</span>
+      <span id="status-pill" class="t-chip status-pill idle">
+        <i class="status-dot"></i>Waiting
+      </span>
+    </div>
+  </header>
+
+  <!-- ══ SPLIT SHELL ═════════════════════════════════════════════ -->
+  <div class="split-shell">
+
+    <!-- ▌LEFT COLUMN ▌-->
+    <aside class="left-col">
+
+      <!-- Upload -->
+      <div class="l-card">
+        <div class="l-card-hdr">
+          <h2>Scan an item</h2>
+          <p>Upload a photo or use your camera.</p>
+        </div>
+
+        <form id="analyze-form">
+          <label class="dropzone" for="image-input" id="dropzone">
+            <input id="image-input" name="image" type="file" accept="image/*" hidden />
+            <img id="preview" alt="Preview" hidden />
+            <div class="dz-inner" id="dropzone-inner">
+              <div class="dz-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </div>
+              <strong>Drop image here</strong>
+              <span>Click to browse · JPG PNG WEBP · 10 MB max</span>
+            </div>
+          </label>
+
+          <div class="btn-row">
+            <button id="submit-btn" class="btn-primary" type="submit">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              Analyze item
+            </button>
+            <button id="camera-btn" class="btn-secondary" type="button">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              Camera
+            </button>
+          </div>
+        </form>
+
+        <div id="camera-panel" class="camera-panel" hidden>
+          <div class="cam-bar">
+            <span class="mlabel">Live capture</span>
+            <button id="close-camera-btn" class="btn-ghost-xs" type="button">✕ Close</button>
+          </div>
+          <video id="camera-feed" autoplay playsinline muted></video>
+          <canvas id="camera-canvas" hidden></canvas>
+          <button id="capture-btn" class="btn-secondary w-full mt-10" type="button">Capture frame</button>
+        </div>
+      </div>
+
+      <!-- How it works -->
+      <div class="l-card">
+        <p class="mlabel">How it works</p>
+        <ol class="how-list">
+          <li><span class="step-no">01</span>Scan an item</li>
+          <li><span class="step-no">02</span>Review the material</li>
+          <li><span class="step-no">03</span>Check the disposal bin</li>
+          <li><span class="step-no">04</span>Follow the prep steps</li>
+        </ol>
+      </div>
+
+      <!-- Scan history -->
+      <div class="l-card l-card-grow">
+        <div class="row-between">
+          <p class="mlabel">Scan history</p>
+          <span class="mlabel dim">This session</span>
+        </div>
+        <div id="history-list" class="history-list">
+          <div class="hist-empty">No scans yet.</div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- ▌RIGHT COLUMN ▌-->
+    <main class="right-col">
+
+      <!-- ░ EMPTY STATE ░ -->
+      <div id="empty-state" class="empty-state">
+        <div class="es-art">
+          <div class="es-ring r1"></div>
+          <div class="es-ring r2"></div>
+          <div class="es-ring r3"></div>
+          <div class="es-core">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.14"/></svg>
+          </div>
+        </div>
+        <h3>Upload an item to begin</h3>
+        <p>Our AI pipeline identifies the material, assigns a bin,<br/>and gives you step-by-step disposal guidance.</p>
+        <div class="es-tags">
+          <span>Plastic bottles</span><span>Electronics</span><span>Food waste</span>
+          <span>Glass</span><span>Cardboard</span><span>Batteries</span>
+        </div>
+      </div>
+
+      <!-- ░ RESULTS ░ -->
+      <div id="results" class="results" hidden>
+
+        <!-- ① Decision banner -->
+        <div class="r-banner">
+          <div class="banner-item">
+            <span class="mlabel">Detected item</span>
+            <h2 id="item-name">—</h2>
+          </div>
+          <div class="banner-sep"></div>
+          <div class="banner-item">
+            <span class="mlabel">Disposal bin</span>
+            <div id="bin-pill" class="bin-pill">—</div>
+          </div>
+          <div class="banner-sep"></div>
+          <div class="banner-item banner-conf">
+            <div class="conf-top">
+              <span class="mlabel">Confidence</span>
+              <strong id="confidence-text" class="mono-num">0%</strong>
+            </div>
+            <div class="conf-track"><div id="confidence-bar" class="conf-fill"></div></div>
+          </div>
+        </div>
+
+        <!-- ② 4-chip metric row -->
+        <div class="r-chips">
+          <div class="chip">
+            <span class="mlabel">Circularity</span>
+            <strong id="circularity-score" class="chip-val">—</strong>
+          </div>
+          <div class="chip">
+            <span class="mlabel">Contamination risk</span>
+            <strong id="contamination-risk" class="chip-val">—</strong>
+          </div>
+          <div class="chip">
+            <span class="mlabel">Material</span>
+            <strong id="material" class="chip-val">—</strong>
+          </div>
+          <div class="chip">
+            <span class="mlabel">Verdict</span>
+            <strong id="verdict" class="chip-val">—</strong>
+          </div>
+        </div>
+
+        <!-- ③ Reasoning + Prep -->
+        <div class="r-two">
+          <div class="r-card">
+            <span class="mlabel">Why this bin?</span>
+            <ul id="reasoning-list" class="r-list"></ul>
+          </div>
+          <div class="r-card">
+            <span class="mlabel">Before disposal</span>
+            <ul id="prep-list" class="r-list"></ul>
+          </div>
+        </div>
+
+        <!-- ④ Eco + Reuse + Summary -->
+        <div class="r-three">
+          <div class="r-card">
+            <span class="mlabel">Eco tip</span>
+            <p id="eco-tip" class="r-body"></p>
+          </div>
+          <div class="r-card">
+            <span class="mlabel">Reuse idea</span>
+            <p id="reuse-idea" class="r-body"></p>
+          </div>
+          <div class="r-card r-span2">
+            <span class="mlabel">Summary</span>
+            <p id="agentic-summary" class="r-body"></p>
+          </div>
+        </div>
+
+        <!-- ⑤ Caution -->
+        <div class="r-caution">
+          <div class="caution-icon">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.29 3.86-8.6 14.9A1 1 0 0 0 2.57 20h17.86a1 1 0 0 0 .86-1.5l-8.57-14.9a1 1 0 0 0-1.43 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <div>
+            <span class="mlabel">Caution</span>
+            <p id="warning" class="r-body"></p>
+          </div>
+        </div>
+
+        <!-- ⑥ AGENT WORKFLOW -->
+        <div class="r-section">
+          <div class="rs-head">
+            <span class="section-title">Agent workflow</span>
+            <div class="pipeline" id="pipeline">
+              <div class="pipe-step active"><em>1</em>Vision</div>
+              <div class="pipe-step"><em>2</em>Sorting</div>
+              <div class="pipe-step"><em>3</em>Education</div>
+              <div class="pipe-step"><em>4</em>Critic</div>
+            </div>
+          </div>
+          <div class="agent-grid">
+            <div class="agent-card"><span class="mlabel">Coordinator</span><p id="coordinator-agent">—</p></div>
+            <div class="agent-card"><span class="mlabel">Vision</span><p id="vision-agent">—</p></div>
+            <div class="agent-card"><span class="mlabel">Sorting</span><p id="sorting-agent">—</p></div>
+            <div class="agent-card"><span class="mlabel">Education</span><p id="education-agent">—</p></div>
+            <div class="agent-card"><span class="mlabel">Critic</span><p id="critic-agent">—</p></div>
+          </div>
+        </div>
+
+        <!-- ⑦ LIVE ACTIVITY -->
+        <div class="r-section">
+          <div class="rs-head">
+            <span class="section-title">Live activity</span>
+            <span class="mlabel dim">Real-time agent status</span>
+          </div>
+          <div class="swarm-grid" id="swarm-grid">
+            <div class="swarm-node" data-agent="Coordinator Agent">
+              <span class="mlabel">Coordinator</span>
+              <strong>Idle</strong>
+              <p>Routes subagents and composes the final answer.</p>
+            </div>
+            <div class="swarm-node" data-agent="Vision Agent">
+              <span class="mlabel">Vision</span>
+              <strong>Idle</strong>
+              <p>Inspects the image and extracts object/material clues.</p>
+            </div>
+            <div class="swarm-node" data-agent="Sorting Agent">
+              <span class="mlabel">Sorting</span>
+              <strong>Idle</strong>
+              <p>Maps the item to the safest disposal stream.</p>
+            </div>
+            <div class="swarm-node" data-agent="Education Agent">
+              <span class="mlabel">Education</span>
+              <strong>Idle</strong>
+              <p>Turns the analysis into an explainable result.</p>
+            </div>
+            <div class="swarm-node" data-agent="Critic Agent">
+              <span class="mlabel">Critic</span>
+              <strong>Idle</strong>
+              <p>Audits confidence and catches risky advice.</p>
+            </div>
+          </div>
+          <div id="monitor-log" class="monitor-log">
+            <div class="log-empty">No agent activity yet.</div>
+          </div>
+        </div>
+
+        <!-- ⑧ DECISION LOG -->
+        <div class="r-section">
+          <div class="rs-head">
+            <span class="section-title">Decision log</span>
+            <span class="mlabel dim">Step-by-step audit trail</span>
+          </div>
+          <div id="trace-list" class="trace-list"></div>
+        </div>
+
+      </div><!-- /results -->
+    </main>
+
+  </div><!-- /split-shell -->
+  <script src="/app.js" defer></script>
+</body>
+</html>
